@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#1565C0">
+  <title>ESP32 Robot Controller</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ============================== -->
+  <!--           HEADER               -->
+  <!-- ============================== -->
+  <header id="app-header">
+    <div class="header-left">
+      <span class="robot-icon">🤖</span>
+      <h1>Robot Controller</h1>
+    </div>
+    <div class="header-right">
+      <span id="status-dot" class="status-dot disconnected"></span>
+      <span id="status-text" class="status-text">Disconnected</span>
+      <button id="connectBtn" class="connect-btn" title="Connect to your ESP32 robot via Bluetooth">
+        🔗 Connect
+      </button>
+    </div>
+  </header>
+
+  <!-- ============================== -->
+  <!--         MAIN CONTENT           -->
+  <!-- ============================== -->
+  <main id="app-main">
+
+    <!-- ======= LEFT PANEL: SERVO SLIDERS ======= -->
+    <section class="panel servo-panel" id="servoPanel">
+      <div class="panel-header">
+        <h2>🎛️ Arm Controls</h2>
+        <p class="panel-hint">Slide to move each joint</p>
+      </div>
+
+      <!-- Servo 1: Base -->
+      <div class="slider-group" id="sliderGroup1">
+        <div class="slider-label-row">
+          <span class="servo-name">🔄 Base Rotation</span>
+          <span class="angle-badge" id="angle1">90°</span>
+        </div>
+        <div class="slider-row">
+          <span class="range-label">0°</span>
+          <input type="range" id="servo1" class="servo-slider" min="0" max="180" value="90"
+                 data-servo="1" aria-label="Base Rotation: 0 to 180 degrees">
+          <span class="range-label">180°</span>
+        </div>
+      </div>
+
+      <!-- Servo 2: Shoulder -->
+      <div class="slider-group" id="sliderGroup2">
+        <div class="slider-label-row">
+          <span class="servo-name">💪 Shoulder</span>
+          <span class="angle-badge" id="angle2">0°</span>
+        </div>
+        <div class="slider-row">
+          <span class="range-label">0°</span>
+          <input type="range" id="servo2" class="servo-slider" min="0" max="50" value="0"
+                 data-servo="2" aria-label="Shoulder: 0 to 50 degrees">
+          <span class="range-label">50°</span>
+        </div>
+      </div>
+
+      <!-- Servo 3: Elbow -->
+      <div class="slider-group" id="sliderGroup3">
+        <div class="slider-label-row">
+          <span class="servo-name">🦾 Elbow</span>
+          <span class="angle-badge" id="angle3">0°</span>
+        </div>
+        <div class="slider-row">
+          <span class="range-label">0°</span>
+          <input type="range" id="servo3" class="servo-slider" min="0" max="50" value="0"
+                 data-servo="3" aria-label="Elbow: 0 to 50 degrees">
+          <span class="range-label">50°</span>
+        </div>
+      </div>
+
+      <!-- Servo 4: Gripper -->
+      <div class="slider-group" id="sliderGroup4">
+        <div class="slider-label-row">
+          <span class="servo-name">🤏 Gripper</span>
+          <span class="angle-badge" id="angle4">0°</span>
+        </div>
+        <div class="slider-row">
+          <span class="range-label">0°</span>
+          <input type="range" id="servo4" class="servo-slider" min="0" max="120" value="0"
+                 data-servo="4" aria-label="Gripper: 0 to 120 degrees">
+          <span class="range-label">120°</span>
+        </div>
+      </div>
+
+      <!-- Home Button -->
+      <button id="homeBtn" class="home-btn" title="Reset all servos to starting position">
+        🏠 Home Position
+      </button>
+    </section>
+
+    <!-- ======= RIGHT PANEL: MOVEMENT D-PAD ======= -->
+    <section class="panel movement-panel" id="movementPanel">
+      <div class="panel-header">
+        <h2>🕹️ Movement</h2>
+        <p class="panel-hint">Hold a button to move, release to stop</p>
+      </div>
+
+      <div class="dpad-container">
+        <div class="dpad">
+          <!-- Forward -->
+          <button class="dpad-btn btn-forward" id="btnForward" data-cmd="F"
+                  title="Move robot forward">
+            <span class="btn-arrow">▲</span>
+            <span class="btn-text">Forward</span>
+          </button>
+
+          <!-- Left -->
+          <button class="dpad-btn btn-left" id="btnLeft" data-cmd="L"
+                  title="Turn robot left">
+            <span class="btn-arrow">◀</span>
+            <span class="btn-text">Left</span>
+          </button>
+
+          <!-- Stop (center) -->
+          <button class="dpad-btn btn-stop" id="btnStop" data-cmd="S"
+                  title="Stop all movement">
+            <span class="btn-arrow">■</span>
+            <span class="btn-text">Stop</span>
+          </button>
+
+          <!-- Right -->
+          <button class="dpad-btn btn-right" id="btnRight" data-cmd="R"
+                  title="Turn robot right">
+            <span class="btn-arrow">▶</span>
+            <span class="btn-text">Right</span>
+          </button>
+
+          <!-- Backward -->
+          <button class="dpad-btn btn-backward" id="btnBackward" data-cmd="B"
+                  title="Move robot backward">
+            <span class="btn-arrow">▼</span>
+            <span class="btn-text">Back</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============================== -->
+  <!--         LOG / FEEDBACK         -->
+  <!-- ============================== -->
+  <footer id="app-footer">
+    <div id="log" class="log-area">
+      <span class="log-placeholder">Command log will appear here…</span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
